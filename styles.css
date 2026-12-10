@@ -231,3 +231,21 @@ button:disabled { opacity: 0.45; }
 .order-item::before { content: "☰ "; opacity: 0.5; }
 #pbq-content label { display: block; margin: 0.6rem 0 0.2rem; }
 #pbq-content select { padding: 0.4rem; background: #0e1a2b; color: inherit; border: 1px solid #2a3a50; border-radius: 4px; }
+
+/* Fix PBQ contrast */
+#pbq-content, #pbq-content * {
+  color: #e6edf3;
+}
+#pbq-content h3 { color: #79c0ff; }
+#pbq-content .muted { color: #8b949e; }
+#pbq-content .stem { color: #e6edf3; line-height: 1.5; }
+#pbq-content img { max-width: 100%; border: 1px solid #30363d; border-radius: 4px; margin: 0.5rem 0; }
+#pbq-content textarea {
+  width: 100%;
+  min-height: 80px;
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  padding: 0.5rem;
+}

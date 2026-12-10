@@ -694,142 +694,52 @@ function goHome() {
 }
 
 
-// ===== Performance-Based Questions =====
-const PBQS = [
-  {
-    id: "dnd1",
-    title: "Place Security Controls",
-    type: "dnd",
-    prompt: "Drag the controls into the correct zones for a hybrid enterprise (public web, internal apps, OT).",
-    items: [
-      { text: "WAF", correct: "dmz" },
-      { text: "Public Load Balancer", correct: "dmz" },
-      { text: "Zero Trust Proxy", correct: "internal" },
-      { text: "Microsegmentation Policy", correct: "internal" },
-      { text: "Industrial DMZ Gateway", correct: "ot" },
-      { text: "Privileged Access Workstation", correct: "mgmt" }
-    ],
-    zones: ["dmz", "internal", "ot", "mgmt"]
-  },
-  {
-    id: "order1",
-    title: "Incident Response Order",
-    type: "order",
-    prompt: "Drag the steps into the correct sequence for ransomware containment.",
-    steps: [
-      "Detect and identify the incident via SIEM/EDR alert",
-      "Triage and confirm scope with threat intel",
-      "Isolate affected systems from the network",
-      "Preserve evidence and notify stakeholders",
-      "Eradicate the threat and restore from clean backups",
-      "Post-incident review and lessons learned"
-    ]
-  },
-  {
-    id: "config1",
-    title: "TLS Hardening",
-    type: "config",
-    prompt: "Configure minimum TLS and cipher policy for an internal API gateway.",
-    correct: { tls: "1.2", weak: "yes", pfs: "yes" }
-  }
-];
+
+// ===== Performance-Based Questions (from master bank) =====
+function getRealPBQs() {
+  if (!state.data || !state.data.questions) return [];
+  return state.data.questions.filter(q => q.pbq === true);
+}
 
 function startPBQ() {
   show("pbq");
-  renderPBQ(0);
+  const pbqs = getRealPBQs();
+  if (!pbqs.length) {
+    $("pbq-content").innerHTML = "<p>No performance-based items found in the bank.</p>";
+    return;
+  }
+  renderRealPBQ(0);
 }
 
-let currentPBQ = 0;
-function renderPBQ(idx) {
-  currentPBQ = idx;
-  const q = PBQS[idx];
-  if (!q) return;
+let currentRealPBQ = 0;
+function renderRealPBQ(idx) {
+  const pbqs = getRealPBQs();
+  if (!pbqs.length) return;
+  currentRealPBQ = ((idx % pbqs.length) + pbqs.length) % pbqs.length;
+  const q = pbqs[currentRealPBQ];
   const el = $("pbq-content");
-  let html = `<h3>${q.title}</h3><p class="muted">${q.prompt}</p>`;
-  if (q.type === "dnd") {
-    html += `<div class="dnd-wrap"><div class="zones">`;
-    q.zones.forEach(z => {
-      html += `<div class="zone" data-zone="${z}" ondrop="pbqDrop(event)" ondragover="pbqAllow(event)"><h4>${z.toUpperCase()}</h4></div>`;
+  let html = `<h3>PBQ ${currentRealPBQ + 1} of ${pbqs.length} (ID ${q.id})</h3>`;
+  html += `<p class="stem">${escapeHtml(q.stem).replace(/\n/g, "<br>")}</p>`;
+  if (q.exhibits && q.exhibits.length) {
+    q.exhibits.forEach(src => {
+      html += `<img src="${src}" alt="Exhibit for question ${q.id}" />`;
     });
-    html += `</div><div class="controls" id="pbq-source">`;
-    q.items.forEach((it, i) => {
-      html += `<div class="draggable" draggable="true" data-idx="${i}" ondragstart="pbqDrag(event)">${it.text}</div>`;
-    });
-    html += `</div></div>`;
-  } else if (q.type === "order") {
-    html += `<ul class="order-list" id="order-list">`;
-    // shuffle for challenge
-    const shuffled = [...q.steps].sort(() => Math.random() - 0.5);
-    shuffled.forEach((s, i) => {
-      html += `<li class="order-item" draggable="true" data-text="${s.replace(/"/g, '"')}">${s}</li>`;
-    });
-    html += `</ul>`;
-  } else if (q.type === "config") {
-    html += `
-      <label>Min TLS</label><select id="cfg-tls"><option value="">--</option><option value="1.0">1.0</option><option value="1.1">1.1</option><option value="1.2">1.2</option><option value="1.3">1.3</option></select>
-      <label>Disable weak ciphers?</label><select id="cfg-weak"><option value="">--</option><option value="yes">Yes</option><option value="no">No</option></select>
-      <label>Enable PFS?</label><select id="cfg-pfs"><option value="">--</option><option value="yes">Yes</option><option value="no">No</option></select>
-    `;
   }
-  html += `<div style="margin-top:12px"><button class="gold" onclick="checkPBQ()">Check</button> <button class="secondary" onclick="nextPBQ()">Next PBQ</button></div><div id="pbq-fb" class="explain" style="margin-top:10px"></div>`;
+  html += `<label>Your notes / planned actions</label><textarea id="pbq-notes" placeholder="Type what you would do..."></textarea>`;
+  html += `<div style="margin-top:12px">
+    <button class="gold" onclick="markPBQDone()">Mark reviewed</button>
+    <button class="secondary" onclick="nextRealPBQ()">Next PBQ</button>
+    <button class="secondary" onclick="prevRealPBQ()">Previous</button>
+  </div>
+  <div id="pbq-fb" class="explain" style="margin-top:10px"></div>`;
   el.innerHTML = html;
-  if (q.type === "order") setupOrderDrag();
 }
 
-function pbqAllow(e) { e.preventDefault(); }
-function pbqDrag(e) { e.dataTransfer.setData("text", e.target.dataset.idx); }
-function pbqDrop(e) {
-  e.preventDefault();
-  const idx = e.dataTransfer.getData("text");
-  const src = document.querySelector(`#pbq-source .draggable[data-idx="${idx}"]`);
-  if (src) e.currentTarget.appendChild(src);
-}
-function setupOrderDrag() {
-  const list = $("order-list");
-  if (!list) return;
-  let dragSrc;
-  list.querySelectorAll(".order-item").forEach(item => {
-    item.addEventListener("dragstart", e => { dragSrc = item; });
-  });
-  list.addEventListener("dragover", e => e.preventDefault());
-  list.addEventListener("drop", e => {
-    e.preventDefault();
-    if (!dragSrc) return;
-    const target = e.target.closest(".order-item");
-    if (target && target !== dragSrc) {
-      const items = [...list.children];
-      const from = items.indexOf(dragSrc);
-      const to = items.indexOf(target);
-      if (from < to) list.insertBefore(dragSrc, target.nextSibling);
-      else list.insertBefore(dragSrc, target);
-    }
-  });
-}
-function checkPBQ() {
-  const q = PBQS[currentPBQ];
+function nextRealPBQ() { renderRealPBQ(currentRealPBQ + 1); }
+function prevRealPBQ() { renderRealPBQ(currentRealPBQ - 1); }
+function markPBQDone() {
   const fb = $("pbq-fb");
-  if (q.type === "dnd") {
-    let correct = 0, total = 0;
-    document.querySelectorAll(".zone .draggable").forEach(el => {
-      total++;
-      const item = q.items[el.dataset.idx];
-      if (item && el.parentElement.dataset.zone === item.correct) correct++;
-    });
-    fb.innerHTML = `Correct: ${correct} / ${total}`;
-  } else if (q.type === "order") {
-    const current = [...document.querySelectorAll("#order-list .order-item")].map(li => li.dataset.text);
-    const good = current.every((t, i) => t === q.steps[i]);
-    fb.innerHTML = good ? "Order is correct." : "Order is incorrect. Try again.";
-  } else if (q.type === "config") {
-    const tls = $("cfg-tls").value;
-    const weak = $("cfg-weak").value;
-    const pfs = $("cfg-pfs").value;
-    const ok = (tls === "1.2" || tls === "1.3") && weak === "yes" && pfs === "yes";
-    fb.innerHTML = ok ? "Configuration is hardened correctly." : "Not sufficient. Min TLS 1.2+, disable weak ciphers, enable PFS.";
-  }
-}
-function nextPBQ() {
-  renderPBQ((currentPBQ + 1) % PBQS.length);
+  if (fb) fb.innerHTML = "Marked as reviewed for this session.";
 }
 
 async function boot() {
