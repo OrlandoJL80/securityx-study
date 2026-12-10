@@ -47,6 +47,7 @@
           <button class="gold" onclick="startExam()"><span id="exam-label">90-question practice exam</span></button>
           <button class="secondary" onclick="startAll()"><span id="all-label">Active rotation</span></button>
           <button class="secondary" onclick="startMissed()"><span id="missed-label">Missed only (<span id="missed-count">0</span>)</span></button>
+          <button class="secondary" onclick="startPBQ()">Performance-Based Questions</button>
           <button class="secondary" onclick="showAccounts()">Accounts</button>
           <button class="secondary" onclick="resetProgress()">Reset my progress</button>
         </div>
@@ -56,7 +57,7 @@
         <div class="grid" id="domain-grid"></div>
       </div>
       <div class="card notice">
-        Open the link Orlando sends. Pick your name, then enter PIN <code>CAS005</code>.
+        Open the link Orlando sends. Pick your name to start.
         Progress is stored in Supabase, not on the computer.
         On iPhone: open in Safari → Share → Add to Home Screen.
         Keep the deck off public search engines. The items come from a licensed practice bank, not CompTIA official exam content.
@@ -83,6 +84,19 @@
           <button id="btn-next" class="gold hidden" onclick="nextQuestion()">Next</button>
         </div>
         <button class="secondary" style="margin-top:8px" onclick="goHome()">End session</button>
+      </div>
+    </section>
+
+
+    <section id="pbq" class="hidden">
+      <div class="card">
+        <div class="kicker">Performance-Based</div>
+        <h2>Interactive PBQs</h2>
+        <p class="muted">Hands-on only. Drag, drop, reorder, or configure. No multiple choice.</p>
+        <div id="pbq-content"></div>
+        <div class="grid" style="margin-top:16px">
+          <button class="secondary" onclick="goHome()">Back to menu</button>
+        </div>
       </div>
     </section>
 

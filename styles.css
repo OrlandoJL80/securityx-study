@@ -218,3 +218,16 @@ button:disabled { opacity: 0.45; }
 }
 .sync-ok { color: #1b7a3a; }
 .sync-local { color: #8a5a00; }
+
+/* Performance-Based Questions */
+.dnd-wrap { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
+.zones { flex: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.zone { min-height: 100px; border: 2px dashed #3a4a5c; border-radius: 6px; padding: 0.6rem; background: #0e1a2b; }
+.zone h4 { margin: 0 0 0.4rem; font-size: 0.85rem; color: #8ab4f8; }
+.controls { flex: 1; }
+.draggable { background: #1a2a40; padding: 0.5rem 0.7rem; margin: 0.3rem 0; border-radius: 4px; cursor: grab; border: 1px solid #2a3a50; }
+.order-list { list-style: none; padding: 0; }
+.order-item { background: #1a2a40; padding: 0.6rem; margin: 0.3rem 0; border-radius: 4px; cursor: move; border: 1px solid #2a3a50; }
+.order-item::before { content: "☰ "; opacity: 0.5; }
+#pbq-content label { display: block; margin: 0.6rem 0 0.2rem; }
+#pbq-content select { padding: 0.4rem; background: #0e1a2b; color: inherit; border: 1px solid #2a3a50; border-radius: 4px; }
