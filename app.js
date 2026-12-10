@@ -719,7 +719,7 @@ function renderRealPBQ(idx) {
   const q = pbqs[currentRealPBQ];
   const el = $("pbq-content");
   let html = `<h3>PBQ ${currentRealPBQ + 1} of ${pbqs.length} (ID ${q.id})</h3>`;
-  html += `<p class="stem">${escapeHtml(q.stem).replace(/\n/g, "<br>")}</p>`;
+  html += `<p class="stem" style="color:#ffffff !important;background:#0d1117;padding:8px;border-radius:4px;">${escapeHtml(q.stem).replace(/\n/g, "<br>")}</p>`;
   if (q.exhibits && q.exhibits.length) {
     q.exhibits.forEach(src => {
       html += `<img src="${src}" alt="Exhibit for question ${q.id}" />`;
