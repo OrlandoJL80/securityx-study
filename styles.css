@@ -249,3 +249,24 @@ button:disabled { opacity: 0.45; }
   border-radius: 4px;
   padding: 0.5rem;
 }
+
+/* Force readable text on all PBQ elements */
+#pbq .card,
+#pbq-content,
+#pbq-content *,
+.draggable,
+.zone,
+.zone h4,
+.order-item {
+  color: #f0f6fc !important;
+}
+.draggable {
+  background: #21262d !important;
+  color: #f0f6fc !important;
+  border: 1px solid #58a6ff !important;
+}
+.zone {
+  background: #161b22 !important;
+  color: #f0f6fc !important;
+  border-color: #58a6ff !important;
+}
